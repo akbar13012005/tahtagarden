@@ -74,7 +74,7 @@ export function Sidebar({
           </div>
           <div>
             <span className="font-editorial text-[22px] leading-none font-semibold tracking-tight text-white">
-              Tahtagarden
+              Smartgreen
             </span>
           </div>
         </div>

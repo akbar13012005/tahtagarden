@@ -61,7 +61,7 @@ export default function App() {
       <div className="relative min-h-screen flex items-center justify-center">
         <AuroraBackground />
         <div className="relative z-10 glass-card rounded-2xl px-6 py-4 text-sm font-medium text-[#0F2F26] dark:text-emerald-100">
-          Menghubungkan ke Tahtagarden IoT...
+          Menghubungkan ke Smartgreen IoT...
         </div>
       </div>
     );
@@ -77,7 +77,7 @@ export default function App() {
           </h1>
           <p className="text-xs text-emerald-950/70 dark:text-emerald-200/70 leading-relaxed">
             Akun <span className="font-mono-num font-semibold">{tg.user?.email}</span> saat ini
-            berstatus nonaktif oleh Super Admin Tahtagarden. Hubungi admin utama untuk mengaktifkan
+            berstatus nonaktif oleh Super Admin Smartgreen. Hubungi admin utama untuk mengaktifkan
             kembali akses Anda.
           </p>
           <button

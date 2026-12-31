@@ -86,6 +86,11 @@ export function AdminManagerCard({
     }
   };
 
+  const currentHost =
+    typeof window !== 'undefined' && window.location.hostname && window.location.hostname !== 'localhost'
+      ? window.location.hostname
+      : '<username>.github.io';
+
   return (
     <section className="xl:col-span-12 glass-card rounded-[24px] p-6 space-y-5">
       {/* Header + Public Signup Lock */}
@@ -183,7 +188,7 @@ export function AdminManagerCard({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin2@tahtagarden.id"
+                placeholder="admin2@smartgreen.id"
                 className="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-white/85 dark:bg-black/30 border border-emerald-950/15 dark:border-emerald-300/15 text-[#0F2F26] dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
               />
             </div>
@@ -421,7 +426,7 @@ export function AdminManagerCard({
               <strong>Keamanan Sandi:</strong> Kata sandi dikelola langsung secara terenkripsi oleh{' '}
               <strong>Firebase Authentication</strong> (tidak pernah disimpan di database). Pastikan
               metode <strong>Email/Password</strong> sudah aktif di Firebase Console dan domain{' '}
-              <code className="font-mono-num">akbar13012005.github.io</code> terdaftar di{' '}
+              <code className="font-mono-num">{currentHost}</code> terdaftar di{' '}
               <em>Authorized domains</em>.
             </span>
           </div>

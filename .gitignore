@@ -6,3 +6,12 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+esp32-c3-firmware/.pio/
+esp32-c3-firmware/.vscode/
+tahtagarden-web-deploy/
+tahtagarden-web-deploy.zip
+tahtagarden-vercel-deploy/
+tahtagarden-vercel-deploy.zip
+
+
+

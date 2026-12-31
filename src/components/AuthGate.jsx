@@ -133,7 +133,7 @@ export function AuthGate({
           </div>
           <div>
             <h1 className="font-editorial text-2xl font-semibold text-[#0F2F26] dark:text-white leading-none">
-              Tahtagarden
+              Smartgreen
             </h1>
             <p className="text-xs text-emerald-950/60 dark:text-emerald-200/65 mt-1">
               Portal IoT Penyiraman Otomatis • ESP32-C3
@@ -212,7 +212,7 @@ export function AuthGate({
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@tahtagarden.id"
+                placeholder="admin@smartgreen.id"
                 className="w-full pl-10 pr-3.5 py-2.5 rounded-xl text-sm bg-white/80 dark:bg-black/25 border border-emerald-950/15 dark:border-emerald-300/15 text-[#0F2F26] dark:text-white placeholder:text-emerald-950/35 dark:placeholder:text-emerald-200/30 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
               />
             </div>

@@ -444,7 +444,7 @@ export function useTahtagarden() {
       const historyKey = `${targetVersion.replace(/[^a-zA-Z0-9]/g, '_')}_${now}`;
       const historyEntry = {
         version: targetVersion,
-        notes: releaseNotes || 'Pembaruan firmware OTA melalui dashboard Tahtagarden',
+        notes: releaseNotes || 'Pembaruan firmware OTA melalui dashboard Smartgreen',
         status: 'queued',
         fileName: otaPayload.fileName,
         sizeKb: otaPayload.fileSizeKb,
@@ -668,7 +668,7 @@ export function useTahtagarden() {
       await appendLog(
         'system',
         `User Admin Ditambahkan: ${cleanName}`,
-        `${cleanEmail} (${role}) ditambahkan ke daftar admin Tahtagarden`
+        `${cleanEmail} (${role}) ditambahkan ke daftar admin Smartgreen`
       );
       return record;
     },
@@ -698,7 +698,7 @@ export function useTahtagarden() {
       await appendLog(
         'system',
         `Akses Admin Dihapus: ${emailLabel || uid}`,
-        'Pengguna dihapus dari daftar admin Tahtagarden'
+        'Pengguna dihapus dari daftar admin Smartgreen'
       );
     },
     [user?.uid, appendLog]

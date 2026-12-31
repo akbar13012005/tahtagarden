@@ -1,20 +1,46 @@
 const STORAGE_KEY = 'tahtagarden_github_ota_cfg';
 
-export const DEFAULT_GITHUB_CONFIG = {
-  owner: 'akbar13012005',
-  repo: 'tahtagarden',
-  branch: 'main',
-  folder: 'firmware',
-  token: '',
-};
+function detectGitHubPagesRepo() {
+  if (typeof window === 'undefined') {
+    return { owner: '', repo: '' };
+  }
+  const host = (window.location.hostname || '').toLowerCase();
+  if (host.endsWith('.github.io')) {
+    const owner = host.slice(0, -'.github.io'.length);
+    const segments = (window.location.pathname || '').split('/').filter(Boolean);
+    const repo = segments[0] || '';
+    return { owner, repo };
+  }
+  return { owner: '', repo: '' };
+}
+
+export function getDefaultGitHubConfig() {
+  const detected = detectGitHubPagesRepo();
+  return {
+    owner: detected.owner,
+    repo: detected.repo,
+    branch: 'main',
+    folder: 'firmware',
+    token: '',
+  };
+}
+
+export const DEFAULT_GITHUB_CONFIG = getDefaultGitHubConfig();
 
 export function loadGitHubConfig() {
+  const defaults = getDefaultGitHubConfig();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { ...DEFAULT_GITHUB_CONFIG };
-    return { ...DEFAULT_GITHUB_CONFIG, ...JSON.parse(raw) };
+    if (!raw) return defaults;
+    const parsed = JSON.parse(raw);
+    return {
+      ...defaults,
+      ...parsed,
+      owner: parsed.owner || defaults.owner,
+      repo: parsed.repo || defaults.repo,
+    };
   } catch {
-    return { ...DEFAULT_GITHUB_CONFIG };
+    return defaults;
   }
 }
 

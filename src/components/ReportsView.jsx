@@ -25,7 +25,7 @@ export function ReportsView({ data, onNotify }) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `laporan-tahtagarden-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `laporan-smartgreen-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     onNotify('Laporan lingkungan berhasil diunduh dalam format CSV.');

@@ -99,7 +99,7 @@ export function DashboardView({
           <div className="relative h-64 sm:h-72 xl:h-68 overflow-hidden bg-[#dce6df] dark:bg-[#142520]">
             <img
               src={theme === 'dark' ? './plant-dark.jpg' : './plant-light.jpg'}
-              alt={calibration.plantName || 'Tanaman Tahtagarden'}
+              alt={calibration.plantName || 'Tanaman Smartgreen'}
               className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
             />
             <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
