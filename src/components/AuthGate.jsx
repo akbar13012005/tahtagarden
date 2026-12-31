@@ -1,45 +1,80 @@
 import { useState } from 'react';
-import { Lock, Mail, ArrowRight, ShieldCheck, Sun, Moon, Sparkles } from 'lucide-react';
+import {
+  Lock,
+  Mail,
+  User,
+  ArrowRight,
+  ShieldCheck,
+  Sun,
+  Moon,
+  Sparkles,
+  KeyRound,
+} from 'lucide-react';
 import { AuroraBackground } from './AuroraBackground';
 
 export function AuthGate({
   theme,
+  allowPublicSignup = true,
   onToggleTheme,
   onLogin,
   onRegister,
+  onSendPasswordReset,
   onGuestContinue,
 }) {
   const [mode, setMode] = useState('login');
+  const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [infoMsg, setInfoMsg] = useState('');
+
+  const effectiveMode = allowPublicSignup ? mode : 'login';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setInfoMsg('');
     setBusy(true);
     try {
-      if (mode === 'login') {
+      if (effectiveMode === 'login') {
         await onLogin(email, password);
       } else {
-        await onRegister(email, password);
+        await onRegister(email, password, displayName);
       }
     } catch (err) {
       const code = err?.code || '';
       if (code.includes('operation-not-allowed')) {
         setError(
-          'Email/Password Authentication belum diaktifkan di Firebase Console. Anda bisa mengaktifkannya di Build → Authentication, atau gunakan tombol "Lanjut Mode Pengujian" di bawah.'
+          'Email/Password Authentication belum diaktifkan di Firebase Console. Aktifkan di Firebase Console → Build → Authentication → Sign-in method, atau klik "Lanjut Tanpa Login" di bawah.'
         );
       } else if (code.includes('invalid-credential') || code.includes('wrong-password')) {
         setError('Email atau kata sandi tidak sesuai.');
       } else if (code.includes('weak-password')) {
         setError('Kata sandi minimal 6 karakter.');
       } else if (code.includes('email-already-in-use')) {
-        setError('Email sudah terdaftar. Silakan pindah ke tab Masuk.');
+        setError('Email sudah terdaftar. Silakan pindah ke tab Masuk Admin.');
       } else {
         setError(err?.message || 'Gagal autentikasi dengan Firebase.');
       }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleForgotPassword = async () => {
+    setError('');
+    setInfoMsg('');
+    if (!email.trim()) {
+      setError('Ketik alamat email Anda terlebih dahulu lalu klik Lupa kata sandi.');
+      return;
+    }
+    setBusy(true);
+    try {
+      await onSendPasswordReset(email);
+      setInfoMsg(`Tautan reset kata sandi telah dikirim ke ${email.trim()}. Periksa kotak masuk/spam Anda.`);
+    } catch (err) {
+      setError(err?.message || 'Gagal mengirim email reset kata sandi.');
     } finally {
       setBusy(false);
     }
@@ -106,39 +141,66 @@ export function AuthGate({
           </div>
         </div>
 
-        {/* Mode Tabs */}
-        <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-emerald-950/[0.06] dark:bg-white/[0.05] mb-5">
-          <button
-            type="button"
-            onClick={() => {
-              setMode('login');
-              setError('');
-            }}
-            className={`py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              mode === 'login'
-                ? 'bg-[#0F2E26] text-white dark:bg-emerald-500 dark:text-[#06140F] shadow-xs'
-                : 'text-emerald-950/70 dark:text-emerald-100/70'
-            }`}
-          >
-            Masuk Admin
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('register');
-              setError('');
-            }}
-            className={`py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
-              mode === 'register'
-                ? 'bg-[#0F2E26] text-white dark:bg-emerald-500 dark:text-[#06140F] shadow-xs'
-                : 'text-emerald-950/70 dark:text-emerald-100/70'
-            }`}
-          >
-            Daftar Akun Baru
-          </button>
-        </div>
+        {/* Mode Tabs (only show Register tab when allowPublicSignup is enabled) */}
+        {allowPublicSignup ? (
+          <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-emerald-950/[0.06] dark:bg-white/[0.05] mb-5">
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login');
+                setError('');
+                setInfoMsg('');
+              }}
+              className={`py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                effectiveMode === 'login'
+                  ? 'bg-[#0F2E26] text-white dark:bg-emerald-500 dark:text-[#06140F] shadow-xs'
+                  : 'text-emerald-950/70 dark:text-emerald-100/70'
+              }`}
+            >
+              Masuk Admin
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode('register');
+                setError('');
+                setInfoMsg('');
+              }}
+              className={`py-2 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                effectiveMode === 'register'
+                  ? 'bg-[#0F2E26] text-white dark:bg-emerald-500 dark:text-[#06140F] shadow-xs'
+                  : 'text-emerald-950/70 dark:text-emerald-100/70'
+              }`}
+            >
+              Daftar Admin Baru
+            </button>
+          </div>
+        ) : (
+          <div className="mb-5 px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-900 dark:text-emerald-200">
+            Pendaftaran mandiri dikunci oleh Admin. Masuk menggunakan akun yang telah didaftarkan.
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {effectiveMode === 'register' && (
+            <div>
+              <label className="block text-xs font-medium text-emerald-950/75 dark:text-emerald-100/75 mb-1.5">
+                Nama Lengkap Admin
+              </label>
+              <div className="relative">
+                <User className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-700/60 dark:text-emerald-300/60" />
+                <input
+                  type="text"
+                  required
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  placeholder="mis. Tahta Soraya"
+                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl text-sm bg-white/80 dark:bg-black/25 border border-emerald-950/15 dark:border-emerald-300/15 text-[#0F2F26] dark:text-white placeholder:text-emerald-950/35 dark:placeholder:text-emerald-200/30 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+                />
+              </div>
+            </div>
+          )}
+
           <div>
             <label className="block text-xs font-medium text-emerald-950/75 dark:text-emerald-100/75 mb-1.5">
               Email Firebase Admin
@@ -157,9 +219,21 @@ export function AuthGate({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-emerald-950/75 dark:text-emerald-100/75 mb-1.5">
-              Kata Sandi
-            </label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-medium text-emerald-950/75 dark:text-emerald-100/75">
+                Kata Sandi
+              </label>
+              {effectiveMode === 'login' && (
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300 hover:underline cursor-pointer"
+                >
+                  <KeyRound className="w-3 h-3" />
+                  Lupa sandi?
+                </button>
+              )}
+            </div>
             <div className="relative">
               <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-700/60 dark:text-emerald-300/60" />
               <input
@@ -180,6 +254,12 @@ export function AuthGate({
             </div>
           )}
 
+          {infoMsg && (
+            <div className="p-3 rounded-xl bg-emerald-500/12 border border-emerald-500/30 text-xs text-emerald-800 dark:text-emerald-200 leading-relaxed">
+              {infoMsg}
+            </div>
+          )}
+
           <button
             type="submit"
             disabled={busy}
@@ -189,9 +269,9 @@ export function AuthGate({
             <span>
               {busy
                 ? 'Memverifikasi...'
-                : mode === 'login'
+                : effectiveMode === 'login'
                 ? 'Masuk ke Dashboard'
-                : 'Buat Akun Admin'}
+                : 'Buat Akun Admin Pertama'}
             </span>
           </button>
         </form>

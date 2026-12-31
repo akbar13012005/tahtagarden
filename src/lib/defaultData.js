@@ -109,6 +109,10 @@ export function createInitialFirebaseData() {
         timestamp: now - 86400000 * 14,
       },
     },
+    admins: {},
+    security: {
+      allowPublicSignup: true,
+    },
     logs: {
       seed_1: {
         time: '07:30 WIB',

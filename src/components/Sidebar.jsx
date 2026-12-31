@@ -171,9 +171,17 @@ export function Sidebar({
 
         {/* Compact Auth Status Action */}
         <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-black/15 border border-white/[0.06] text-[12px]">
-          <span className="truncate text-emerald-100/75 max-w-[165px]">
-            {user ? user.email : 'Mode Pengujian'}
-          </span>
+          <button
+            type="button"
+            onClick={() => {
+              onSelectTab('settings');
+              onCloseMobile();
+            }}
+            className="truncate text-emerald-100/80 hover:text-white max-w-[165px] text-left cursor-pointer"
+            title="Kelola User Admin di Pengaturan IoT"
+          >
+            {user ? user.email : 'Mode Pengujian • Admin'}
+          </button>
           {user ? (
             <button
               type="button"

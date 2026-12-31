@@ -1,4 +1,4 @@
-import { initializeApp } from 'firebase/app';
+import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getDatabase } from 'firebase/database';
 import { getAuth } from 'firebase/auth';
 import { getAnalytics, isSupported as isAnalyticsSupported } from 'firebase/analytics';
@@ -18,10 +18,24 @@ export const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || 'G-X7CD26C7CP',
 };
 
-export const app = initializeApp(firebaseConfig);
+export const app = getApps().some((a) => a.name === '[DEFAULT]')
+  ? getApp()
+  : initializeApp(firebaseConfig);
 export const db = getDatabase(app);
 export const auth = getAuth(app);
 export const DB_ROOT = 'tahtagarden';
+
+/**
+ * Secondary Firebase Auth instance used ONLY to register additional admin accounts
+ * without signing out the currently logged-in primary admin.
+ */
+export function getSecondaryAuth() {
+  const helperName = 'tahtagarden-admin-creator';
+  const secondaryApp = getApps().some((a) => a.name === helperName)
+    ? getApp(helperName)
+    : initializeApp(firebaseConfig, helperName);
+  return getAuth(secondaryApp);
+}
 
 export let analytics = null;
 isAnalyticsSupported()

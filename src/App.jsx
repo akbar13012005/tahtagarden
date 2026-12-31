@@ -67,21 +67,48 @@ export default function App() {
     );
   }
 
+  if (tg.isAccessRevoked) {
+    return (
+      <div className="relative min-h-screen flex items-center justify-center p-5">
+        <AuroraBackground />
+        <div className="relative z-10 max-w-md w-full glass-card rounded-3xl p-7 text-center space-y-4">
+          <h1 className="font-editorial text-2xl font-semibold text-[#0F2F26] dark:text-white">
+            Akses Akun Dinonaktifkan
+          </h1>
+          <p className="text-xs text-emerald-950/70 dark:text-emerald-200/70 leading-relaxed">
+            Akun <span className="font-mono-num font-semibold">{tg.user?.email}</span> saat ini
+            berstatus nonaktif oleh Super Admin Tahtagarden. Hubungi admin utama untuk mengaktifkan
+            kembali akses Anda.
+          </p>
+          <button
+            type="button"
+            onClick={tg.logout}
+            className="px-5 py-2.5 rounded-xl bg-[#0F2E26] dark:bg-emerald-500 text-white dark:text-[#06150F] text-xs font-semibold cursor-pointer"
+          >
+            Keluar &amp; Ganti Akun
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   if (!tg.isUnlocked || forceAuthModal) {
     return (
       <AuthGate
         theme={theme}
+        allowPublicSignup={tg.allowPublicSignup}
         onToggleTheme={toggleTheme}
         onLogin={async (email, password) => {
           await tg.loginWithEmail(email, password);
           setForceAuthModal(false);
           notify('Berhasil masuk sebagai admin Firebase.');
         }}
-        onRegister={async (email, password) => {
-          await tg.registerWithEmail(email, password);
+        onRegister={async (email, password, displayName) => {
+          await tg.registerWithEmail(email, password, displayName);
           setForceAuthModal(false);
           notify('Akun admin Firebase berhasil dibuat.');
         }}
+        onSendPasswordReset={tg.sendPasswordReset}
         onGuestContinue={() => {
           tg.enterGuestMode();
           setForceAuthModal(false);
@@ -213,6 +240,7 @@ export default function App() {
             data={tg.data}
             fbConnected={tg.fbConnected}
             user={tg.user}
+            allowPublicSignup={tg.allowPublicSignup}
             onSeedData={tg.seedInitialData}
             onSimulateSensors={tg.simulateSensors}
             onOpenAuth={() => setForceAuthModal(true)}
@@ -220,6 +248,11 @@ export default function App() {
               await tg.logout();
               notify('Anda telah keluar dari sesi admin.');
             }}
+            onCreateAdmin={tg.createAdminUser}
+            onUpdateAdmin={tg.updateAdminUser}
+            onRemoveAdmin={tg.removeAdminUser}
+            onSendPasswordReset={tg.sendPasswordReset}
+            onTogglePublicSignup={tg.setAllowPublicSignup}
             onNotify={notify}
           />
         )}

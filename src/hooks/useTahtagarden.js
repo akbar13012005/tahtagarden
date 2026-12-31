@@ -4,9 +4,11 @@ import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  updateProfile,
   signOut,
 } from 'firebase/auth';
-import { db, auth, DB_ROOT } from '../lib/firebase';
+import { db, auth, getSecondaryAuth, DB_ROOT } from '../lib/firebase';
 import { createInitialFirebaseData, formatTimeWib } from '../lib/defaultData';
 
 const FALLBACK_DATA = createInitialFirebaseData();
@@ -37,6 +39,8 @@ function mergeWithDefaults(remote) {
     },
     weekly: Array.isArray(remote.weekly) && remote.weekly.length ? remote.weekly : base.weekly,
     otaHistory: remote.otaHistory || base.otaHistory,
+    admins: remote.admins || {},
+    security: { ...base.security, ...(remote.security || {}) },
     logs: remote.logs || base.logs,
     history: remote.history || {},
   };
@@ -149,11 +153,66 @@ export function useTahtagarden() {
     return cred.user;
   }, []);
 
-  const registerWithEmail = useCallback(async (email, password) => {
+  // Listen to /tahtagarden/security even before login so AuthGate knows if public signup is open
+  const [allowPublicSignup, setAllowPublicSignupState] = useState(true);
+  useEffect(() => {
+    const secRef = ref(db, `${DB_ROOT}/security/allowPublicSignup`);
+    const unsub = onValue(
+      secRef,
+      (snap) => {
+        const val = snap.val();
+        if (typeof val === 'boolean') setAllowPublicSignupState(val);
+      },
+      () => {
+        // Ignore permission error before auth when rules require auth != null
+      }
+    );
+    return () => unsub();
+  }, []);
+
+  // Auto-register the very first logged-in Firebase Auth user as Super Admin if /admins is empty
+  useEffect(() => {
+    if (!user || loading || !hasRemoteData) return;
+    const adminsMap = data.admins || {};
+    if (Object.keys(adminsMap).length === 0) {
+      const firstAdmin = {
+        uid: user.uid,
+        name: user.displayName || user.email?.split('@')[0] || 'Admin Utama',
+        email: user.email || '',
+        role: 'super_admin',
+        active: true,
+        addedBy: 'Sistem (Admin Pertama)',
+        createdAt: Date.now(),
+      };
+      set(ref(db, `${DB_ROOT}/admins/${user.uid}`), firstAdmin).catch(() => {});
+    }
+  }, [user, loading, hasRemoteData, data.admins]);
+
+  const registerWithEmail = useCallback(async (email, password, displayName = '') => {
     const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+    const cleanName = displayName.trim() || email.trim().split('@')[0];
+    if (cleanName) {
+      await updateProfile(cred.user, { displayName: cleanName }).catch(() => {});
+    }
+    const now = Date.now();
+    await set(ref(db, `${DB_ROOT}/admins/${cred.user.uid}`), {
+      uid: cred.user.uid,
+      name: cleanName,
+      email: cred.user.email || email.trim(),
+      role: Object.keys(data.admins || {}).length === 0 ? 'super_admin' : 'admin',
+      active: true,
+      addedBy: 'Pendaftaran Mandiri',
+      createdAt: now,
+    }).catch(() => {});
     localStorage.removeItem('tahtagarden_guest_mode');
     setGuestMode(false);
     return cred.user;
+  }, [data.admins]);
+
+  const sendPasswordReset = useCallback(async (email) => {
+    const cleanEmail = (email || '').trim();
+    if (!cleanEmail) throw new Error('Masukkan alamat email terlebih dahulu.');
+    await sendPasswordResetEmail(auth, cleanEmail);
   }, []);
 
   const logout = useCallback(async () => {
@@ -573,6 +632,99 @@ export function useTahtagarden() {
     );
   }, [appendLog]);
 
+  /**
+   * Create a new Firebase Auth admin user using a secondary Firebase App instance
+   * so the currently signed-in admin stays logged in. Never stores password in RTDB.
+   */
+  const createAdminUser = useCallback(
+    async ({ name, email, password, role = 'admin' }) => {
+      const cleanEmail = (email || '').trim().toLowerCase();
+      const cleanName = (name || '').trim() || cleanEmail.split('@')[0];
+      if (!cleanEmail) throw new Error('Alamat email admin wajib diisi.');
+      if (!password || password.length < 6) {
+        throw new Error('Kata sandi minimal 6 karakter.');
+      }
+
+      const secondaryAuth = getSecondaryAuth();
+      const cred = await createUserWithEmailAndPassword(secondaryAuth, cleanEmail, password);
+      const newUid = cred.user.uid;
+      try {
+        await updateProfile(cred.user, { displayName: cleanName }).catch(() => {});
+      } finally {
+        await signOut(secondaryAuth).catch(() => {});
+      }
+
+      const record = {
+        uid: newUid,
+        name: cleanName,
+        email: cleanEmail,
+        role,
+        active: true,
+        addedBy: user?.email || 'Admin (Mode Pengujian)',
+        createdAt: Date.now(),
+      };
+
+      await set(ref(db, `${DB_ROOT}/admins/${newUid}`), record);
+      await appendLog(
+        'system',
+        `User Admin Ditambahkan: ${cleanName}`,
+        `${cleanEmail} (${role}) ditambahkan ke daftar admin Tahtagarden`
+      );
+      return record;
+    },
+    [user?.email, appendLog]
+  );
+
+  const updateAdminUser = useCallback(
+    async (uid, patch) => {
+      if (!uid) return;
+      await update(ref(db, `${DB_ROOT}/admins/${uid}`), patch);
+      await appendLog(
+        'system',
+        'Akses User Admin Diperbarui',
+        `Pengaturan peran/status admin (${uid.slice(0, 6)}…) telah diubah`
+      );
+    },
+    [appendLog]
+  );
+
+  const removeAdminUser = useCallback(
+    async (uid, emailLabel = '') => {
+      if (!uid) return;
+      if (user?.uid && uid === user.uid) {
+        throw new Error('Anda tidak dapat menghapus akun admin yang sedang Anda gunakan.');
+      }
+      await set(ref(db, `${DB_ROOT}/admins/${uid}`), null);
+      await appendLog(
+        'system',
+        `Akses Admin Dihapus: ${emailLabel || uid}`,
+        'Pengguna dihapus dari daftar admin Tahtagarden'
+      );
+    },
+    [user?.uid, appendLog]
+  );
+
+  const setAllowPublicSignup = useCallback(
+    async (allowed) => {
+      const next = Boolean(allowed);
+      setAllowPublicSignupState(next);
+      await update(ref(db, `${DB_ROOT}/security`), { allowPublicSignup: next });
+      await appendLog(
+        'system',
+        next ? 'Pendaftaran Publik Dibuka' : 'Pendaftaran Publik Dikunci',
+        next
+          ? 'Tab Daftar Akun Baru ditampilkan pada halaman login'
+          : 'Hanya admin aktif yang dapat menambahkan user admin baru'
+      );
+    },
+    [appendLog]
+  );
+
+  const currentAdminProfile = user?.uid ? data.admins?.[user.uid] || null : null;
+  const isAccessRevoked = Boolean(
+    user && currentAdminProfile && currentAdminProfile.active === false
+  );
+
   return {
     data,
     loading,
@@ -584,11 +736,15 @@ export function useTahtagarden() {
     authReady,
     guestMode,
     isUnlocked: Boolean(user || guestMode),
+    allowPublicSignup: data.security?.allowPublicSignup ?? allowPublicSignup,
+    currentAdminProfile,
+    isAccessRevoked,
     pumpElapsedSec,
     enterGuestMode,
     exitGuestMode,
     loginWithEmail,
     registerWithEmail,
+    sendPasswordReset,
     logout,
     seedInitialData,
     setControlMode,
@@ -604,5 +760,9 @@ export function useTahtagarden() {
     addSavedWifi,
     removeSavedWifi,
     triggerApPortalMode,
+    createAdminUser,
+    updateAdminUser,
+    removeAdminUser,
+    setAllowPublicSignup,
   };
 }

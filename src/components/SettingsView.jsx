@@ -11,15 +11,22 @@ import {
 } from 'lucide-react';
 import { firebaseConfig } from '../lib/firebase';
 import { loadGitHubConfig, saveGitHubConfig } from '../lib/githubOta';
+import { AdminManagerCard } from './AdminManagerCard';
 
 export function SettingsView({
   data,
   fbConnected,
   user,
+  allowPublicSignup,
   onSeedData,
   onSimulateSensors,
   onOpenAuth,
   onLogout,
+  onCreateAdmin,
+  onUpdateAdmin,
+  onRemoveAdmin,
+  onSendPasswordReset,
+  onTogglePublicSignup,
   onNotify,
 }) {
   const { sensors, control } = data;
@@ -56,6 +63,19 @@ export function SettingsView({
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+      {/* Admin User Management Panel (Full Width Top) */}
+      <AdminManagerCard
+        admins={data.admins}
+        allowPublicSignup={allowPublicSignup}
+        currentUser={user}
+        onCreateAdmin={onCreateAdmin}
+        onUpdateAdmin={onUpdateAdmin}
+        onRemoveAdmin={onRemoveAdmin}
+        onSendPasswordReset={onSendPasswordReset}
+        onTogglePublicSignup={onTogglePublicSignup}
+        onNotify={onNotify}
+      />
+
       {/* Firebase Connection & Database Tools */}
       <section className="xl:col-span-6 glass-card rounded-[24px] p-6 space-y-4">
         <div className="flex items-center justify-between">
