@@ -1,0 +1,263 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #f3f6f3;
+    color: #10251e;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.4s ease, color 0.3s ease;
+  }
+
+  .dark body,
+  html.dark body {
+    background-color: #06100d;
+    color: #ecf7f2;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================
+   SLOWLY DRIFTING GREEN AURORA AMBIENCE (LIGHT & DARK MODE)
+   ============================================================ */
+@keyframes auroraDriftA {
+  0% {
+    transform: translate3d(-4%, -3%, 0) scale(1) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(6%, 4%, 0) scale(1.1) rotate(7deg);
+  }
+  66% {
+    transform: translate3d(2%, -5%, 0) scale(0.96) rotate(-5deg);
+  }
+  100% {
+    transform: translate3d(-4%, -3%, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes auroraDriftB {
+  0% {
+    transform: translate3d(5%, 6%, 0) scale(1.04) rotate(0deg);
+  }
+  40% {
+    transform: translate3d(-7%, -4%, 0) scale(1.14) rotate(-8deg);
+  }
+  75% {
+    transform: translate3d(-2%, 8%, 0) scale(0.95) rotate(6deg);
+  }
+  100% {
+    transform: translate3d(5%, 6%, 0) scale(1.04) rotate(0deg);
+  }
+}
+
+@keyframes auroraDriftC {
+  0% {
+    transform: translate3d(0%, 2%, 0) scale(0.98) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-5%, -6%, 0) scale(1.12) rotate(10deg);
+  }
+  100% {
+    transform: translate3d(0%, 2%, 0) scale(0.98) rotate(0deg);
+  }
+}
+
+@keyframes sidebarGlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate3d(8%, 12%, 0) scale(1.18);
+    opacity: 0.68;
+  }
+}
+
+.aurora-stage {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.aurora-ribbon {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: transform;
+  filter: blur(88px);
+}
+
+/* Light Mode — serene luminous emerald & sage aura */
+.aurora-ribbon-1 {
+  width: 58vw;
+  height: 48vw;
+  max-width: 820px;
+  max-height: 640px;
+  top: -16%;
+  right: -8%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(16, 185, 129, 0.28) 0%,
+    rgba(52, 211, 153, 0.16) 42%,
+    rgba(167, 243, 208, 0.04) 72%,
+    transparent 100%
+  );
+  animation: auroraDriftA 22s ease-in-out infinite;
+}
+
+.aurora-ribbon-2 {
+  width: 52vw;
+  height: 44vw;
+  max-width: 760px;
+  max-height: 600px;
+  bottom: -18%;
+  left: 16%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(20, 184, 166, 0.22) 0%,
+    rgba(16, 185, 129, 0.13) 45%,
+    transparent 76%
+  );
+  animation: auroraDriftB 28s ease-in-out infinite;
+}
+
+.aurora-ribbon-3 {
+  width: 44vw;
+  height: 36vw;
+  max-width: 640px;
+  max-height: 500px;
+  top: 26%;
+  left: 36%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(110, 231, 183, 0.24) 0%,
+    rgba(5, 150, 105, 0.09) 50%,
+    transparent 78%
+  );
+  animation: auroraDriftC 34s ease-in-out infinite;
+}
+
+/* Dark Mode — atmospheric deep forest northern lights */
+.dark .aurora-ribbon-1 {
+  filter: blur(96px);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(16, 185, 129, 0.34) 0%,
+    rgba(5, 150, 105, 0.18) 44%,
+    rgba(4, 120, 87, 0.04) 74%,
+    transparent 100%
+  );
+}
+
+.dark .aurora-ribbon-2 {
+  filter: blur(104px);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(45, 212, 191, 0.24) 0%,
+    rgba(16, 185, 129, 0.16) 46%,
+    transparent 76%
+  );
+}
+
+.dark .aurora-ribbon-3 {
+  filter: blur(92px);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(52, 211, 153, 0.22) 0%,
+    rgba(6, 95, 70, 0.14) 50%,
+    transparent 78%
+  );
+}
+
+.sidebar-aurora-blob {
+  animation: sidebarGlow 18s ease-in-out infinite;
+  filter: blur(56px);
+}
+
+/* Frosted Glass Bento Cards */
+.glass-card {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(15, 58, 44, 0.09);
+  box-shadow:
+    0 10px 30px -10px rgba(10, 44, 32, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.35s ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(16, 185, 129, 0.22);
+}
+
+.dark .glass-card {
+  background: rgba(13, 28, 23, 0.74);
+  border: 1px solid rgba(52, 211, 153, 0.14);
+  box-shadow:
+    0 14px 38px -12px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(110, 231, 183, 0.09);
+}
+
+.dark .glass-card:hover {
+  border-color: rgba(52, 211, 153, 0.26);
+}
+
+/* Custom subtle range slider */
+input[type='range'].tg-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  outline: none;
+}
+
+input[type='range'].tg-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #10b981;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.45);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.dark input[type='range'].tg-slider::-webkit-slider-thumb {
+  border-color: #071410;
+}
+
+input[type='range'].tg-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-ribbon,
+  .sidebar-aurora-blob {
+    animation: none !important;
+  }
+}
